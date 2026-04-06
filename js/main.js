@@ -27,21 +27,31 @@ const pairs = {
 
 const globe = new Globe(document.getElementById('globeViz'))
 .globeImageUrl('//cdn.jsdelivr.net/npm/three-globe/example/img/earth-blue-marble.jpg')
+.backgroundImageUrl('//cdn.jsdelivr.net/npm/three-globe/example/img/night-sky.png')
+.enablePointerInteraction(true)  
+.showAtmosphere(true)
+.atmosphereColor('lightskyblue') 
+.atmosphereAltitude(0.25)
 .pointColor('color')      // which field to use for color
 .pointLabel('label')      // which field to use for tooltip
-.pointAltitude(0.1)       // how tall the dot is, 0 = flat
+.pointAltitude(0)       // how tall the dot is, 0 = flat
 .pointRadius('size')       // size of the dot
 .arcColor('color')
+.arcAltitude(0.2)
 .arcDashLength(() => Math.random())
 .arcDashGap(() => Math.random())
 .arcDashAnimateTime(() => Math.random() * 4000 + 500);
+
+globe.controls().autoRotate = true;
+globe.controls().autoRotateSpeed = 0.8;  // lower = slower, try between 0.3 and 1
 
 setTimeout(() => {
     const loading = document.getElementById('loading');
     loading.style.opacity = '0';
     setTimeout(() => loading.remove(), 800);
-    animate();
-  }, 1800);
+}, 1800);
+
+  
 
 let rates = {};
 
@@ -57,7 +67,7 @@ let buildArcs = () => {
                 startLng: fromCountry.lng,
                 endLat: toCountry.lat,
                 endLng: toCountry.lng,
-                color: rates[toCountry.currency] >= 1 ? 'red' : 'green'
+                color: rates[toCountry.currency] >= 1 ? '#FF4D4D' : '#00C48C'
             })
         }
     }
@@ -69,11 +79,11 @@ let buildMarkers = () => {
     const markers = countries.map((country) => ({
         lat: country.lat,
         lng: country.lng,
-        size: 0.3 + Math.random() * 0.4,
+        size: 1,
         label: `${country.name}<br>${country.currency}<br>${rates[country.currency].toFixed(2)}`,
-        color: country.currency === 'USD' ? 'gold' 
-            : rates[country.currency] >= 1 ? 'red' 
-            : 'green'
+        color: country.currency === 'USD' ? '#FFD700' 
+            : rates[country.currency] >= 1 ? '#FF4D4D' 
+            : '#00C48C'
     }));
 
     return markers;
